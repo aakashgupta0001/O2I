@@ -23,6 +23,12 @@ jobs:
           if [ -f "debug.keystore.base64" ] && [ ! -f "debug.keystore" ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           fi
+          # No keystore is committed, so create a throwaway one for debug builds
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
           chmod +x gradlew
 
       - name: Build Debug APK
